@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-
-
 struct ExpenseItem: Identifiable, Codable {
     var id = UUID()
     let name: String
@@ -17,7 +15,6 @@ struct ExpenseItem: Identifiable, Codable {
 }
 
 @Observable
-
 class Expenses {
     var items = [ExpenseItem]() {
         didSet {
@@ -26,7 +23,6 @@ class Expenses {
             }
         }
     }
-    
 
     init() {
         if let savedItems = UserDefaults.standard.data(forKey: "Items") {
@@ -35,16 +31,16 @@ class Expenses {
                 return
             }
         }
-
         items = []
     }
 }
-
 
 struct ContentView: View {
 
     @State private var expenses = Expenses()
     @State private var showingAddExpense = false
+
+ let currencyCode = Locale.current.currency?.identifier ?? "USD"
 
     var body: some View {
         NavigationStack {
@@ -57,9 +53,13 @@ struct ContentView: View {
 
                             Text(item.type)
                         }
+
                         Spacer()
-                        
-                        Text(item.amount, format: .currency(code: "USD"))
+
+                        Text(item.amount,
+                             format: .currency(code: currencyCode))
+                            .fontWeight(weight(for: item.amount))
+                            .foregroundStyle(color(for: item.amount))
                     }
                 }
                 .onDelete(perform: removeItems)
@@ -77,10 +77,31 @@ struct ContentView: View {
     }
 
     func removeItems(at offsets: IndexSet) {
-            expenses.items.remove(atOffsets: offsets)
+        expenses.items.remove(atOffsets: offsets)
+    }
+    
+    func color(for amount: Double) -> Color {
+        if amount < 10 {
+            return .green
+        } else if amount < 100 {
+            return .orange
+        } else {
+            return .red
         }
+    }
+
+    func weight(for amount: Double) -> Font.Weight {
+        if amount < 10 {
+            return .bold
+        } else if amount < 100 {
+            return .regular
+        } else {
+            return .heavy
+        }
+    }
 }
 
 #Preview {
     ContentView()
 }
+
